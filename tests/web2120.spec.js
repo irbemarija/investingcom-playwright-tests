@@ -3,30 +3,30 @@ const { test, expect } = require('@playwright/test');
 const BASE_PATH = '/news/economy-news/iran-offers-us-new-proposal-to-reopen-strait-of-hormuz-axios-4637533';
 
 const EDITIONS = [
-  'https://web-2120-arevampb-al.qagke.investing.com',       // WWW
-  'https://uk.web-2120-arevampb-al.qagke.investing.com',    // UK
-  'https://es.web-2120-arevampb-al.qagke.investing.com',    // ES
-  'https://it.web-2120-arevampb-al.qagke.investing.com',    // IT
-  'https://in.web-2120-arevampb-al.qagke.investing.com',    // IN
-  'https://za.web-2120-arevampb-al.qagke.investing.com',    // ZA
-  'https://de.web-2120-arevampb-al.qagke.investing.com',    // DE
-  'https://fr.web-2120-arevampb-al.qagke.investing.com',    // FR
-  'https://ru.web-2120-arevampb-al.qagke.investing.com',    // RU
-  'https://fi.web-2120-arevampb-al.qagke.investing.com',    // FI
-  'https://nl.web-2120-arevampb-al.qagke.investing.com',    // NL
-  'https://jp.web-2120-arevampb-al.qagke.investing.com',    // JP
-  'https://kr.web-2120-arevampb-al.qagke.investing.com',    // KR
-  'https://ng.web-2120-arevampb-al.qagke.investing.com',    // NG
-  'https://br.web-2120-arevampb-al.qagke.investing.com',    // BR
-  'https://tr.web-2120-arevampb-al.qagke.investing.com',    // TR
-  'https://pl.web-2120-arevampb-al.qagke.investing.com',    // PL
-  'https://sa.web-2120-arevampb-al.qagke.investing.com',    // SA
-  'https://il.web-2120-arevampb-al.qagke.investing.com',    // IL
-  'https://mx.web-2120-arevampb-al.qagke.investing.com',    // MX
-  'https://au.web-2120-arevampb-al.qagke.investing.com',    // AU
-  'https://se.web-2120-arevampb-al.qagke.investing.com',    // SE
-  'https://gr.web-2120-arevampb-al.qagke.investing.com',    // GR
-  'https://hk.web-2120-arevampb-al.qagke.investing.com',    // HK
+  'https://www.investing.com',       // WWW
+  'https://uk.investing.com',        // UK
+  'https://es.investing.com',        // ES
+  'https://it.investing.com',        // IT
+  'https://in.investing.com',        // IN
+  'https://za.investing.com',        // ZA
+  'https://de.investing.com',        // DE
+  'https://fr.investing.com',        // FR
+  'https://ru.investing.com',        // RU
+  'https://fi.investing.com',        // FI
+  'https://nl.investing.com',        // NL
+  'https://jp.investing.com',        // JP
+  'https://kr.investing.com',        // KR
+  'https://ng.investing.com',        // NG
+  'https://br.investing.com',        // BR
+  'https://tr.investing.com',        // TR
+  'https://pl.investing.com',        // PL
+  'https://sa.investing.com',        // SA
+  'https://il.investing.com',        // IL
+  'https://mx.investing.com',        // MX
+  'https://au.investing.com',        // AU
+  'https://se.investing.com',        // SE
+  'https://gr.investing.com',        // GR
+  'https://hk.investing.com',        // HK
 ];
 
 // ─── Desktop: no in-article ads on all editions ───────────────────────────────
@@ -37,7 +37,7 @@ for (const baseUrl of EDITIONS) {
     await page.waitForTimeout(2000);
 
     // Verify correct page loaded
-    await expect(page).toHaveURL(new RegExp(baseUrl));
+    await expect(page.url()).toContain(baseUrl.replace('https://', ''));
 
     // Verify NO visible in-article ads
     const inArticleAds = page.locator('.article-body [id^="div-gpt-ad"]');
@@ -52,8 +52,8 @@ for (const baseUrl of EDITIONS) {
 test('[Analytics] $experiment_started fires on first page view', async ({ page }) => {
   const analyticsEvents = [];
 
-  // Intercept the correct investing.com analytics proxy endpoint
-  await page.route('**/dataqa.investing.com/api/s/track**', async (route, request) => {
+  // Intercept the production investing.com analytics endpoint
+  await page.route('**/data.investing.com/api/s/track**', async (route, request) => {
     const postData = request.postData() || '';
     try {
       // Try plain JSON
@@ -76,7 +76,7 @@ test('[Analytics] $experiment_started fires on first page view', async ({ page }
   });
 
   // Fresh page load
-  await page.goto(`https://web-2120-arevampb-al.qagke.investing.com${BASE_PATH}`);
+  await page.goto(`https://www.investing.com${BASE_PATH}`);
   await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(5000);
 
@@ -101,7 +101,7 @@ test('[Analytics] $experiment_started fires on first page view', async ({ page }
   // Assert fires only once
   const count = analyticsEvents.filter(e => e.event === '$experiment_started').length;
   expect(count).toBeGreaterThanOrEqual(1);
-console.log(`✅ $experiment_started fired ${count} time(s)`);
+  console.log(`✅ $experiment_started fired ${count} time(s)`);
 });
 
 // ─── Mobile: no in-article ads on EN mobile ───────────────────────────────────
@@ -112,7 +112,7 @@ test('[Mobile] no in-article ads - EN mobile', async ({ browser }) => {
   });
   const page = await context.newPage();
 
-  await page.goto(`https://web-2120-arevampb-al.qagke.investing.com${BASE_PATH}`);
+  await page.goto(`https://www.investing.com${BASE_PATH}`);
   await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(2000);
 
@@ -123,7 +123,7 @@ test('[Mobile] no in-article ads - EN mobile', async ({ browser }) => {
   }
 
   // Verify correct page loaded
-  await expect(page).toHaveURL(/web-2120-arevampb-al/);
+  await expect(page).toHaveURL(/www\.investing\.com/);
 
   // Verify no visible in-article ads
   const inArticleAds = page.locator('.article-body [id^="div-gpt-ad"]');
